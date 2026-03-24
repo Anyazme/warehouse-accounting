@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WMS Складской учет</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container mt-5">
+    <div class="row mb-4">
+        <div class="col">
+            <h1 class="display-4 text-primary">🏭 WMS Система</h1>
+            <p class="lead">Складской учет</p>
+        </div>
+        <div class="col-auto">
+            {% if is_cladovshik %}
+                <span class="badge fs-5 bg-success p-3">👤 Кладовщик</span>
+            {% else %}
+                <span class="badge fs-5 bg-primary p-3">👑 Администратор</span>
+            {% endif %}
+        </div>
+    </div>
+
+    {% if is_cladovshik %}
+        <!-- ДАШБОРД КЛАДОВЩИКА -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <a href="/admin/inventory/receipt/add/" class="btn btn-success btn-lg w-100 h-100 p-4 text-center">
+                    <h3>📥 Приемка</h3>
+                    <p>Оформить поступление товара</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="/admin/inventory/shipment/add/" class="btn btn-danger btn-lg w-100 h-100 p-4 text-center">
+                    <h3>📤 Отгрузка</h3>
+                    <p>Отпустить товар</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="/admin/inventory/movement/add/" class="btn btn-warning btn-lg w-100 h-100 p-4 text-center">
+                    <h3>🔄 Перемещение</h3>
+                    <p>Переместить между ячейками</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="/admin/inventory/inventory/add/" class="btn btn-info btn-lg w-100 h-100 p-4 text-center">
+                    <h3>🔍 Инвентаризация</h3>
+                    <p>Провести инвентаризацию</p>
+                </a>
+            </div>
+        </div>
+
+        {% if low_stock %}
+        <div class="card border-warning">
+            <div class="card-header bg-warning text-dark">
+                <h5>⚠️ Низкие остатки ({{ low_stock|length }})</h5>
+            </div>
+            <div class="card-body">
+                {% for stock in low_stock %}
+                <div class="alert alert-warning d-flex justify-content-between align-items-center">
+                    <div>
+                        <strong>{{ stock.product.name }}</strong><br>
+                        <small>Арт. {{ stock.product.article }} | Остаток: {{ stock.quantity }} {{ stock.product.unit }}</small>
+                    </div>
+                    <a href="#" class="btn btn-sm btn-outline-warning">Докупить</a>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
+    {% else %}
+        <!-- ДАШБОРД АДМИНА -->
+        <div class="row g-4 mb-5">
+            <div class="col-md-3">
+                <a href="/admin/" class="btn btn-primary btn-lg w-100 h-100 p-4 text-center">
+                    <h3>📋 Справочники</h3>
+                    <p>Товары, поставщики, склады</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="/admin/auth/user/" class="btn btn-info btn-lg w-100 h-100 p-4 text-center">
+                    <h3>👥 Пользователи</h3>
+                    <p>Управление сотрудниками</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="#" class="btn btn-secondary btn-lg w-100 h-100 p-4 text-center">
+                    <h3>📊 Отчеты</h3>
+                    <p>Аналитика и отчеты</p>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a href="#" class="btn btn-dark btn-lg w-100 h-100 p-4 text-center">
+                    <h3>⚙️ Настройки</h3>
+                    <p>Системные параметры</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h2 class="text-primary">{{ stats.products|default:"0" }}</h2>
+                        <p class="card-title">Товаров</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h2 class="text-success">{{ stats.warehouses|default:"0" }}</h2>
+                        <p class="card-title">Складов</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card text-center h-100">
+                    <div class="card-body">
+                        <h2 class="text-info">{{ stats.receipts|default:"0" }}</h2>
+                        <p class="card-title">Поступлений</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+</body>
+</html>
